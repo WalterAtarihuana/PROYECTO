@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Panel del Profesor{% endblock %}
+{% block body_class %}page-background{% endblock %}
+{% block container_class %}container{% endblock %}
+
+{% block content %}
+<h1 style="color: #3c5ed9;">Hola, {{ request.user.username }}</h1>
+<h2>👨‍🏫 Tus cursos y estudiantes inscritos</h2>
+
+{% if cursos_con_estudiantes %}
+    {% for curso, estudiantes in cursos_con_estudiantes %}
+        <div style="background: white; padding: 20px; margin-bottom: 20px; border-radius: 10px;"
+     class="evaluacion-box">
+            <h3 style="color: #2c4ba7;">{{ curso.nombre }}</h3>
+            <p><strong>Descripción:</strong> {{ curso.descripcion }}</p>
+
+            <p><strong>Estudiantes inscritos:</strong></p>
+            {% if estudiantes %}
+                <ul>
+                    {% for estudiante in estudiantes %}
+                        <li>{{ estudiante.username }} ({{ estudiante.email }})</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No hay estudiantes inscritos aún.</p>
+            {% endif %}
+
+            {% if curso.evaluaciones.all %}
+                <hr>
+                <p><strong>📝 Evaluaciones del curso:</strong></p>
+                {% for evaluacion in curso.evaluaciones.all %}
+                    <div style="background: #f4f4f4; padding: 10px; margin-top: 10px; border-radius: 8px;">
+                        <p><strong>{{ evaluacion.titulo }}</strong> – {{ evaluacion.fecha }}</p>
+                        <a href="{% url 'editar_evaluacion' evaluacion.id %}" class="btn">✏️ Editar</a>
+                        <form action="{% url 'eliminar_evaluacion' evaluacion.id %}" method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-secondary">🗑️ Eliminar</button>
+                        </form>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p style="margin-top: 10px;">Este curso aún no tiene evaluaciones.</p>
+            {% endif %}
+        </div>
+    {% endfor %}
+{% else %}
+    <p>No estás dictando ningún curso aún.</p>
+{% endif %}
+
+<a href="{% url 'crear_evaluacion' %}" class="btn">➕ Crear nueva evaluación</a>
+{% endblock %}

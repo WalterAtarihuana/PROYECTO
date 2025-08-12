@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Panel del Estudiante{% endblock %}
+{% block body_class %}page-background{% endblock %}
+{% block container_class %}container{% endblock %}
+
+{% block content %}
+<h1 style="color: #3c5ed9;">Hola, {{ request.user.username }}</h1>
+
+<a href="{% url 'evaluaciones_estudiante' %}" class="btn">📋 Ver Evaluaciones</a>
+
+<h2>🎓 Cursos en los que estás inscrito</h2>
+{% if cursos_inscritos %}
+    {% for curso in cursos_inscritos %}
+        <div style="background: white; padding: 20px; margin-bottom: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.05);">
+            <h3><strong>{{ curso.nombre }}</strong></h3>
+            <p>{{ curso.descripcion }}</p>
+            <p><strong>Profesor:</strong> {{ curso.profesor.username }}</p>
+        </div>
+    {% endfor %}
+{% else %}
+    <p>No estás inscrito en ningún curso.</p>
+{% endif %}
+
+<h2>📚 Cursos disponibles</h2>
+{% if cursos_disponibles %}
+    {% for curso in cursos_disponibles %}
+        <div style="background: white; padding: 20px; margin-bottom: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.05);">
+            <h3><strong>{{ curso.nombre }}</strong></h3>
+            <p>{{ curso.descripcion }}</p>
+            <p><strong>Profesor:</strong> {{ curso.profesor.username }}</p>
+            <form action="{% url 'inscribirse' curso.id %}" method="POST">
+                {% csrf_token %}
+                <button type="submit" class="btn">Inscribirse</button>
+            </form>
+        </div>
+    {% endfor %}
+{% else %}
+    <p>No hay cursos nuevos para mostrar.</p>
+{% endif %}
+
+{% endblock %}
